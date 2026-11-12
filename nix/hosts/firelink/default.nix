@@ -1,0 +1,73 @@
+{ pkgs, ... }:
+
+{
+  imports = [
+    ./hardware-configuration.nix
+    ./disko.nix
+  ];
+
+  networking.hostName = "firelink";
+  networking.useDHCP = true;
+  networking.firewall.enable = true;
+
+  boot.loader.systemd-boot = {
+    enable = true;
+    configurationLimit = 10;
+  };
+  boot.loader.efi.canTouchEfiVariables = true;
+
+  nix.settings = {
+    experimental-features = [ "nix-command" "flakes" ];
+    auto-optimise-store = true;
+    trusted-users = [ "root" "@wheel" ];
+  };
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 30d";
+  };
+  nixpkgs.config.allowUnfree = true;
+  hardware.enableRedistributableFirmware = true;
+
+  time.timeZone = "America/Sao_Paulo";
+  i18n.defaultLocale = "en_US.UTF-8";
+  console.keyMap = "us";
+
+  users.users.samuel = {
+    isNormalUser = true;
+    extraGroups = [ "wheel" ];
+    openssh.authorizedKeys.keys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDhKErNrjAqFHrLHJvBh2Ryj1QBzOD7YxQgCFjApXFfd samuel@mac"
+    ];
+  };
+  security.sudo.wheelNeedsPassword = false;
+
+  services.openssh = {
+    enable = true;
+    settings = {
+      PasswordAuthentication = false;
+      PermitRootLogin = "no";
+    };
+  };
+
+  services.fstrim.enable = true;
+  services.btrfs.autoScrub.enable = true;
+
+  environment.systemPackages = with pkgs; [
+    ghostty.terminfo
+    git
+    vim
+    curl
+    wget
+    htop
+    btop
+    tmux
+    jq
+    pciutils
+    usbutils
+    smartmontools
+    lm_sensors
+  ];
+
+  system.stateVersion = "26.05";
+}

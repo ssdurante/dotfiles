@@ -7,9 +7,12 @@
     nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
     home-manager.url = "github:nix-community/home-manager";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
+    nixpkgs-nixos.url = "github:NixOS/nixpkgs/nixos-26.05";
+    disko.url = "github:nix-community/disko";
+    disko.inputs.nixpkgs.follows = "nixpkgs-nixos";
   };
 
-  outputs = { self, nixpkgs, nix-darwin, home-manager, ... }: let
+  outputs = { self, nixpkgs, nix-darwin, home-manager, nixpkgs-nixos, disko, ... }: let
     system = "aarch64-darwin";
     pkgs = import nixpkgs {
       inherit system;
@@ -33,6 +36,16 @@
             home-manager.useUserPackages = true;
             home-manager.users.samuel = import ./nix/home/home.nix;
           }
+        ];
+      };
+    };
+
+    nixosConfigurations = {
+      firelink = nixpkgs-nixos.lib.nixosSystem {
+        system = "x86_64-linux";
+        modules = [
+          disko.nixosModules.disko
+          ./nix/hosts/firelink
         ];
       };
     };
