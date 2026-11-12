@@ -4,6 +4,10 @@
   imports = [
     ./hardware-configuration.nix
     ./disko.nix
+    ./zsh.nix
+    ./zellij.nix
+    ./vim.nix
+    ./git.nix
   ];
 
   networking.hostName = "firelink";
@@ -55,8 +59,7 @@
 
   environment.systemPackages = with pkgs; [
     ghostty.terminfo
-    git
-    vim
+    claude-code
     curl
     wget
     htop
