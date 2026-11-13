@@ -72,5 +72,12 @@
     lm_sensors
   ];
 
+  # cc-clip deploys an xclip shim with a hardcoded "#!/bin/bash" shebang, and
+  # NixOS ships only /bin/sh. Without this the shim fails with "bad interpreter"
+  # and image paste over SSH silently breaks on every cc-clip redeploy.
+  systemd.tmpfiles.rules = [
+    "L+ /bin/bash - - - - ${pkgs.bash}/bin/bash"
+  ];
+
   system.stateVersion = "26.05";
 }
