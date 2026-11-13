@@ -4,6 +4,7 @@
   imports = [
     ./hardware-configuration.nix
     ./disko.nix
+    ./secureboot.nix
     ./zsh.nix
     ./zellij.nix
     ./vim.nix
@@ -14,10 +15,6 @@
   networking.useDHCP = true;
   networking.firewall.enable = true;
 
-  boot.loader.systemd-boot = {
-    enable = true;
-    configurationLimit = 10;
-  };
   boot.loader.efi.canTouchEfiVariables = true;
 
   nix.settings = {

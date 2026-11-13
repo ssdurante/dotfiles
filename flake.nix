@@ -10,9 +10,11 @@
     nixpkgs-nixos.url = "github:NixOS/nixpkgs/nixos-26.05";
     disko.url = "github:nix-community/disko";
     disko.inputs.nixpkgs.follows = "nixpkgs-nixos";
+    lanzaboote.url = "github:nix-community/lanzaboote/v1.2.0";
+    lanzaboote.inputs.nixpkgs.follows = "nixpkgs-nixos";
   };
 
-  outputs = { self, nixpkgs, nix-darwin, home-manager, nixpkgs-nixos, disko, ... }: let
+  outputs = { self, nixpkgs, nix-darwin, home-manager, nixpkgs-nixos, disko, lanzaboote, ... }: let
     system = "aarch64-darwin";
     pkgs = import nixpkgs {
       inherit system;
@@ -45,6 +47,7 @@
         system = "x86_64-linux";
         modules = [
           disko.nixosModules.disko
+          lanzaboote.nixosModules.lanzaboote
           ./nix/hosts/firelink
         ];
       };
