@@ -7,6 +7,14 @@ let
     dash-to-panel
     appindicator
   ];
+
+  monoFont = "Iosevka Nerd Font";
+
+  # Ghostty and Zed ship their own default fonts and ignore fontconfig's
+  # monospace alias, so they need the font set explicitly.
+  ghosttyConfig = pkgs.writeText "config.ghostty" ''
+    font-family = "${monoFont}"
+  '';
 in
 {
   # GNOME on Wayland for using firelink directly at the machine.
@@ -59,6 +67,9 @@ in
       "org/gnome/desktop/wm/preferences" = {
         button-layout = "appmenu:minimize,maximize,close";
       };
+      "org/gnome/desktop/interface" = {
+        monospace-font-name = "${monoFont} 11";
+      };
     };
   }];
 
@@ -69,7 +80,14 @@ in
     zed-editor
   ] ++ extensions;
 
-  fonts.packages = with pkgs; [
-    nerd-fonts.jetbrains-mono
+  fonts.packages = [ pkgs.nerd-fonts.iosevka ];
+  fonts.fontconfig.defaultFonts.monospace = [ monoFont ];
+
+  systemd.tmpfiles.rules = [
+    "L+ /home/samuel/.config/ghostty/config.ghostty - - - - ${ghosttyConfig}"
+    # Zed rewrites settings.json from its UI, so only seed it when missing
+    # instead of symlinking a read-only file from the store.
+    "d /home/samuel/.config/zed 0755 samuel users -"
+    ''f /home/samuel/.config/zed/settings.json 0644 samuel users - {"buffer_font_family": "${monoFont}", "terminal": {"font_family": "${monoFont}"}}''
   ];
 }
