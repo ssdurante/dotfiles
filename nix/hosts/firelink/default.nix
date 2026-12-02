@@ -64,6 +64,7 @@
     btop
     tmux
     jq
+    python3
     pciutils
     usbutils
     smartmontools
