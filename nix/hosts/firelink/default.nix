@@ -9,6 +9,7 @@
     ./zellij.nix
     ./vim.nix
     ./git.nix
+    ./desktop.nix
   ];
 
   networking.hostName = "firelink";
