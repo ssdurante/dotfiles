@@ -32,6 +32,9 @@
 
   users.users.samuel.shell = pkgs.zsh;
 
+  # Hooks into zsh and ships nix-direnv, so `use flake` in .envrc is cached.
+  programs.direnv.enable = true;
+
   systemd.tmpfiles.rules = [
     "f /home/samuel/.zshrc 0644 samuel users -"
   ];
