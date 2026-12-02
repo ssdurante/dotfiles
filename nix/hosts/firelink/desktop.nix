@@ -21,6 +21,8 @@ let
     keybind = ctrl+v=paste_from_clipboard
     # Option+Backspace arrives as Ctrl+Backspace; send ^W (delete word).
     keybind = ctrl+backspace=text:\x17
+    # Cmd+Backspace arrives as Ctrl+Shift+Backspace; send ^U (delete line).
+    keybind = ctrl+shift+backspace=text:\x15
   '';
 in
 {
@@ -101,5 +103,7 @@ in
     # instead of symlinking a read-only file from the store.
     "d /home/samuel/.config/zed 0755 samuel users -"
     ''f /home/samuel/.config/zed/settings.json 0644 samuel users - {"buffer_font_family": "${monoFont}", "terminal": {"font_family": "${monoFont}"}}''
+    # macOS keybindings for Zed on top of keyd; see zed/keymap-from-macos.py.
+    "L+ /home/samuel/.config/zed/keymap.json - - - - ${./zed/keymap.json}"
   ];
 }

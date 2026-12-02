@@ -31,6 +31,10 @@
         down = C-end
         [ = A-left
         ] = A-right
+        # Delete to start / end of line. Not plain Ctrl+Backspace, which is
+        # what Option+Backspace (delete word) sends below.
+        backspace = C-S-backspace
+        delete = C-S-delete
 
         [app_switch_state:M]
         tab = M-tab
@@ -46,6 +50,14 @@
         3 = S-print
         4 = print
         5 = print
+        # Previous / next tab, which is Ctrl+PageUp/PageDown in Linux apps.
+        [ = C-pageup
+        ] = C-pagedown
+        # Keys mapped in meta_mac above; without these, Cmd+Shift+H would
+        # fall through to Cmd+H (minimize) instead of reaching the app.
+        h = C-S-h
+        m = C-S-m
+        space = C-S-space
 
         # Option+arrows / Option+Backspace work by word, like on macOS.
         [alt]
