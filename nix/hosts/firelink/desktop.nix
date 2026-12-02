@@ -78,6 +78,11 @@ in
     firefox
     gnome-tweaks
     zed-editor
+    # nixpkgs names the CLI `zeditor`; expose the usual `zed` too.
+    (runCommand "zed-cli" { } ''
+      mkdir -p $out/bin
+      ln -s ${zed-editor}/bin/zeditor $out/bin/zed
+    '')
   ] ++ extensions;
 
   fonts.packages = [ pkgs.nerd-fonts.iosevka ];
