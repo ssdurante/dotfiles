@@ -14,6 +14,13 @@ let
   # monospace alias, so they need the font set explicitly.
   ghosttyConfig = pkgs.writeText "config.ghostty" ''
     font-family = "${monoFont}"
+
+    # keyd turns Cmd into Ctrl (keyboard.nix). Cmd+C copies only when there's
+    # a selection; otherwise Ctrl+C reaches the shell as an interrupt.
+    keybind = performable:ctrl+c=copy_to_clipboard
+    keybind = ctrl+v=paste_from_clipboard
+    # Option+Backspace arrives as Ctrl+Backspace; send ^W (delete word).
+    keybind = ctrl+backspace=text:\x17
   '';
 in
 {
