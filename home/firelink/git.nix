@@ -10,9 +10,9 @@ in
     enable = true;
 
     # Name and email come from 1Password (secrets.nix), not from the repo.
-    # Ranqia's email by default; `git personal` switches the current repo to
-    # the personal one (its local include wins over the global one) and
-    # `git ranqia` switches back. `git whoami` shows which is in use.
+    # Personal email by default; `git ranqia` switches the current repo to
+    # Ranqia's (its local include wins over the global one) and `git personal`
+    # switches back. `git whoami` shows which is in use.
     includes = [ { path = op.templatePaths.gitIdentity; } ];
 
     signing = {
@@ -40,8 +40,8 @@ in
         branches = "branch -a";
         remotes = "remote -v";
         cma = "commit --amend --no-edit";
-        personal = "config --local include.path ${op.templatePaths.gitIdentityPersonal}";
-        ranqia = "config --local --unset-all include.path identity-personal";
+        ranqia = "config --local include.path ${op.templatePaths.gitIdentityRanqia}";
+        personal = "config --local --unset-all include.path identity-ranqia";
         whoami = "!echo \"$(git config user.name) <$(git config user.email)>\"";
       };
     };

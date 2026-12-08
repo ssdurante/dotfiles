@@ -44,15 +44,15 @@ in
         content = ''
           [user]
           	name = ${op.placeholder.gitName}
-          	email = ${op.placeholder.gitEmail}
+          	email = ${op.placeholder.gitPersonalEmail}
         '';
       };
-      # Included per repo by `git personal` (git.nix).
-      gitIdentityPersonal = {
-        path = ".config/git/identity-personal";
+      # Included per repo by `git ranqia` (git.nix).
+      gitIdentityRanqia = {
+        path = ".config/git/identity-ranqia";
         content = ''
           [user]
-          	email = ${op.placeholder.gitPersonalEmail}
+          	email = ${op.placeholder.gitEmail}
         '';
       };
     } // lib.optionalAttrs (envSecrets != { }) {
