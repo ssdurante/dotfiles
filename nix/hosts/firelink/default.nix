@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, unstable, ... }:
 
 {
   imports = [
@@ -58,7 +58,7 @@
 
   environment.systemPackages = with pkgs; [
     ghostty.terminfo
-    claude-code
+    unstable.claude-code
     curl
     wget
     htop

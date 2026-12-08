@@ -8,13 +8,14 @@
     home-manager.url = "github:nix-community/home-manager";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
     nixpkgs-nixos.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     disko.url = "github:nix-community/disko";
     disko.inputs.nixpkgs.follows = "nixpkgs-nixos";
     lanzaboote.url = "github:nix-community/lanzaboote/v1.2.0";
     lanzaboote.inputs.nixpkgs.follows = "nixpkgs-nixos";
   };
 
-  outputs = { self, nixpkgs, nix-darwin, home-manager, nixpkgs-nixos, disko, lanzaboote, ... }: let
+  outputs = { self, nixpkgs, nix-darwin, home-manager, nixpkgs-nixos, nixpkgs-unstable, disko, lanzaboote, ... }: let
     system = "aarch64-darwin";
     pkgs = import nixpkgs {
       inherit system;
@@ -45,6 +46,13 @@
     nixosConfigurations = {
       firelink = nixpkgs-nixos.lib.nixosSystem {
         system = "x86_64-linux";
+        specialArgs = {
+          # claude-code moves faster than the stable channel, so pull it from unstable.
+          unstable = import nixpkgs-unstable {
+            system = "x86_64-linux";
+            config.allowUnfree = true;
+          };
+        };
         modules = [
           disko.nixosModules.disko
           lanzaboote.nixosModules.lanzaboote
