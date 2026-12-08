@@ -9,7 +9,7 @@
     config = {
       user = {
         name = "Samuel Durante";
-        email = "samueldurante.h@gmail.com";
+        email = "samuel@ranqia.com";
         signingkey = "/home/samuel/.ssh/id_ed25519.pub";
       };
       init.defaultBranch = "main";
