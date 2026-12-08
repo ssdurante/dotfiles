@@ -1,5 +1,8 @@
 { config, pkgs, ... }:
 
+let
+  op = config.programs.onepassword-secrets;
+in
 {
   home.packages = [ pkgs.gh ];
 
@@ -7,7 +10,10 @@
     enable = true;
 
     # Name and email come from 1Password (secrets.nix), not from the repo.
-    includes = [ { path = config.programs.onepassword-secrets.templatePaths.gitIdentity; } ];
+    # Ranqia's email by default; `git personal` switches the current repo to
+    # the personal one (its local include wins over the global one) and
+    # `git ranqia` switches back. `git whoami` shows which is in use.
+    includes = [ { path = op.templatePaths.gitIdentity; } ];
 
     signing = {
       format = "ssh";
@@ -34,6 +40,9 @@
         branches = "branch -a";
         remotes = "remote -v";
         cma = "commit --amend --no-edit";
+        personal = "config --local include.path ${op.templatePaths.gitIdentityPersonal}";
+        ranqia = "config --local --unset-all include.path identity-personal";
+        whoami = "!echo \"$(git config user.name) <$(git config user.email)>\"";
       };
     };
   };

@@ -28,6 +28,10 @@ in
         reference = "op://Nix/git/email";
         path = ".config/opnix/git/email";
       };
+      gitPersonalEmail = {
+        reference = "op://Nix/git/personal-email";
+        path = ".config/opnix/git/personal-email";
+      };
     } // lib.mapAttrs' (name: reference: lib.nameValuePair (envKey name) {
       inherit reference;
       path = ".config/opnix/env/${name}";
@@ -41,6 +45,14 @@ in
           [user]
           	name = ${op.placeholder.gitName}
           	email = ${op.placeholder.gitEmail}
+        '';
+      };
+      # Included per repo by `git personal` (git.nix).
+      gitIdentityPersonal = {
+        path = ".config/git/identity-personal";
+        content = ''
+          [user]
+          	email = ${op.placeholder.gitPersonalEmail}
         '';
       };
     } // lib.optionalAttrs (envSecrets != { }) {
