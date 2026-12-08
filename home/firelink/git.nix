@@ -1,20 +1,22 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
 {
-  environment.systemPackages = [ pkgs.gh ];
+  home.packages = [ pkgs.gh ];
 
-  # Written to /etc/gitconfig; `git config --global` still works on top of it.
   programs.git = {
     enable = true;
-    config = {
-      user = {
-        name = "Samuel Durante";
-        email = "samuel@ranqia.com";
-        signingkey = "/home/samuel/.ssh/id_ed25519.pub";
-      };
+
+    # Name and email come from 1Password (secrets.nix), not from the repo.
+    includes = [ { path = config.programs.onepassword-secrets.templatePaths.gitIdentity; } ];
+
+    signing = {
+      format = "ssh";
+      key = "${config.home.homeDirectory}/.ssh/id_ed25519.pub";
+      signByDefault = true;
+    };
+
+    settings = {
       init.defaultBranch = "main";
-      gpg.format = "ssh";
-      commit.gpgsign = true;
       push.autoSetupRemote = true;
       alias = {
         coma = "checkout main";
@@ -35,8 +37,4 @@
       };
     };
   };
-
-  # Pin GitHub's host key so the first clone doesn't prompt.
-  programs.ssh.knownHosts."github.com".publicKey =
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
 }

@@ -1,35 +1,20 @@
-{ pkgs, unstable, ... }:
+{ inputs, pkgs, unstable, ... }:
 
 {
   imports = [
     ./hardware-configuration.nix
     ./disko.nix
-    ./secureboot.nix
-    ./zsh.nix
-    ./zellij.nix
-    ./vim.nix
-    ./git.nix
+    ./boot.nix
+    ./network.nix
+    ./ssh.nix
     ./desktop.nix
     ./rust.nix
+    ../../modules/nix.nix
+    ../../modules/generation.nix
+    inputs.disko.nixosModules.disko
+    inputs.home-manager-nixos.nixosModules.home-manager
   ];
 
-  networking.hostName = "firelink";
-  networking.useDHCP = true;
-  networking.firewall.enable = true;
-
-  boot.loader.efi.canTouchEfiVariables = true;
-
-  nix.settings = {
-    experimental-features = [ "nix-command" "flakes" ];
-    auto-optimise-store = true;
-    trusted-users = [ "root" "@wheel" ];
-  };
-  nix.gc = {
-    automatic = true;
-    dates = "weekly";
-    options = "--delete-older-than 30d";
-  };
-  nixpkgs.config.allowUnfree = true;
   hardware.enableRedistributableFirmware = true;
 
   time.timeZone = "America/Sao_Paulo";
@@ -39,19 +24,34 @@
   users.users.samuel = {
     isNormalUser = true;
     extraGroups = [ "wheel" ];
+    shell = pkgs.zsh;
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDhKErNrjAqFHrLHJvBh2Ryj1QBzOD7YxQgCFjApXFfd samuel@mac"
     ];
   };
   security.sudo.wheelNeedsPassword = false;
 
-  services.openssh = {
+  # Login shell; the user's zsh config itself is in home/firelink/shell.nix.
+  # Home Manager runs compinit, so skip the system-wide one.
+  programs.zsh = {
     enable = true;
-    settings = {
-      PasswordAuthentication = false;
-      PermitRootLogin = "no";
-    };
+    enableGlobalCompInit = false;
   };
+
+  # Everything in samuel's home comes from home/firelink. Files it replaces
+  # the first time are kept next to them as *.hm-backup.
+  home-manager = {
+    useGlobalPkgs = true;
+    useUserPackages = true;
+    backupFileExtension = "hm-backup";
+    extraSpecialArgs = { inherit inputs unstable; };
+    sharedModules = [ inputs.opnix.homeManagerModules.default ];
+    users.samuel = import ../../home/firelink;
+  };
+
+  # Pin GitHub's host key so the first clone doesn't prompt.
+  programs.ssh.knownHosts."github.com".publicKey =
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
 
   services.fstrim.enable = true;
   services.btrfs.autoScrub.enable = true;
@@ -59,6 +59,7 @@
   environment.systemPackages = with pkgs; [
     ghostty.terminfo
     unstable.claude-code
+    git
     curl
     wget
     htop

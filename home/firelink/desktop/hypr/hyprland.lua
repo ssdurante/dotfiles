@@ -1,4 +1,4 @@
--- Hyprland config for firelink, linked into ~/.config/hypr by desktop.nix.
+-- Hyprland config for firelink, written to ~/.config/hypr by ../hyprland.nix.
 
 -- Dell P2425H: its preferred mode is 60 Hz, but it does 100 Hz.
 hl.monitor({ output = "DP-2", mode = "1920x1080@100", position = "auto", scale = 1 })
@@ -8,18 +8,17 @@ local terminal    = "ghostty"
 local fileManager = "nautilus"
 local menu        = "fuzzel"
 
--- hypridle and the polkit agent are systemd user units (desktop.nix) tied to
--- graphical-session.target, which Hyprland doesn't start on its own. They need
--- WAYLAND_DISPLAY, which Hyprland exports to systemd only asynchronously.
+-- waybar, hypridle and the polkit agent are systemd user units started with
+-- graphical-session.target (../hyprland.nix); mako starts on D-Bus.
 hl.on("hyprland.start", function()
-    hl.exec_cmd("waybar")
-    hl.exec_cmd("mako")
-    hl.exec_cmd("systemctl --user import-environment WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE"
-        .. " && systemctl --user start hypridle hyprpolkitagent")
+    hl.exec_cmd("tailscale systray")
 end)
 
 hl.env("XCURSOR_THEME", "Adwaita")
 hl.env("XCURSOR_SIZE", "24")
+-- Without an input method (ibus/fcitx), GTK 4 apps like Ghostty drop dead
+-- keys on Wayland; GTK's own one composes them (and reads ~/.XCompose).
+hl.env("GTK_IM_MODULE", "simple")
 
 -- Gruvbox, to match Ghostty.
 hl.config({
@@ -52,8 +51,11 @@ hl.config({
         -- Dead keys like the Mac's Brazilian - Pro: ' + c = ç (see XCompose).
         kb_layout    = "us",
         kb_variant   = "intl",
-        follow_mouse = 1,
-        sensitivity  = -1.0, -- libinput's minimum (range -1.0 to 1.0)
+        follow_mouse  = 1,
+        -- Flat: pointer speed doesn't grow with hand speed, and sensitivity
+        -- is a plain multiplier (1 + sensitivity, so -0.6 is 0.4x).
+        accel_profile = "flat",
+        sensitivity   = -0.6,
     },
 
     ecosystem = {
@@ -66,7 +68,8 @@ hl.config({
 ---- KEYBINDINGS ----
 ---------------------
 
--- Hyprland's default binds (example/hyprland.lua), plus screenshots.
+-- Hyprland's default binds (example/hyprland.lua), with screenshots on Super+S
+-- instead of the scratchpad.
 local mainMod = "SUPER"
 
 hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
@@ -88,19 +91,26 @@ for i = 1, 10 do
     hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
 end
 
-hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special("magic"))
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
-
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
 hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
 
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
--- Screenshots: copied and saved to ~/Pictures/Screenshots.
-local shot = "grimblast --notify copysave %s ~/Pictures/Screenshots/$(date +%%F_%%H-%%M-%%S).png"
-hl.bind("Print",         hl.dsp.exec_cmd(string.format(shot, "area")))
-hl.bind("SHIFT + Print", hl.dsp.exec_cmd(string.format(shot, "output")))
+-- Screenshots open in satty to annotate. Enter (or its copy button) copies
+-- and saves to ~/Pictures/Screenshots; Esc discards. --freeze stops the screen
+-- while selecting an area (uses hyprpicker).
+local shot = "grimblast --freeze save %s - | satty --filename -"
+    .. " --output-filename '~/Pictures/Screenshots/%%Y-%%m-%%d_%%H-%%M-%%S.png'"
+    .. " --copy-command wl-copy --early-exit"
+    .. " --actions-on-enter save-to-clipboard,save-to-file,exit"
+    .. " --actions-on-right-click save-to-clipboard,save-to-file,exit"
+hl.bind("Print",                   hl.dsp.exec_cmd(string.format(shot, "area")))
+hl.bind("SHIFT + Print",           hl.dsp.exec_cmd(string.format(shot, "output")))
+-- In place of the default scratchpad binds: Super+S copies an area straight
+-- to the clipboard, Super+Shift+S opens it in the editor.
+hl.bind(mainMod .. " + S",         hl.dsp.exec_cmd("grimblast --notify --freeze copy area"))
+hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd(string.format(shot, "area")))
 
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true })

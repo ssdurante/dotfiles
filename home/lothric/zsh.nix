@@ -63,9 +63,6 @@ _:
       export ADMIN_WEBPACK_LOADER=swc
       export PATH="$PATH:/Users/samueldurante/.local/bin"
 
-      alias vim=nvim
-      alias vi=nvim
-
       # opam configuration
       [[ ! -r /Users/samuel/.opam/opam-init/init.zsh ]] || source /Users/samuel/.opam/opam-init/init.zsh  > /dev/null 2> /dev/null
 

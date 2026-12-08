@@ -1,12 +1,12 @@
-{ lib, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 {
   programs.zsh = {
     enable = true;
-    autosuggestions.enable = true;
+    autosuggestion.enable = true;
     syntaxHighlighting.enable = true;
 
-    ohMyZsh = {
+    oh-my-zsh = {
       enable = true;
       theme = "dst";
       plugins = [ "git" ];
@@ -19,10 +19,17 @@
       nd = "nix develop --command zsh";
     };
 
-    interactiveShellInit = lib.mkMerge [
+    initContent = lib.mkMerge [
       ''
         wtc() { git worktree add -b "$1" "../$1"; }
-        export EDITOR=vim
+
+        # API keys from 1Password (secrets.nix).
+        [[ -r ${config.xdg.configHome}/opnix/env.sh ]] && source ${config.xdg.configHome}/opnix/env.sh
+
+        # cc-clip looks for this block and appends it again when it's missing.
+        # >>> cc-clip PATH (do not edit) >>>
+        export PATH="$HOME/.local/bin:$PATH"
+        # <<< cc-clip PATH (do not edit) <<<
       ''
       (lib.mkOrder 2000 ''
         source ${pkgs.zsh-history-search-multi-word}/share/zsh/zsh-history-search-multi-word/history-search-multi-word.plugin.zsh
@@ -30,12 +37,9 @@
     ];
   };
 
-  users.users.samuel.shell = pkgs.zsh;
-
-  # Hooks into zsh and ships nix-direnv, so `use flake` in .envrc is cached.
-  programs.direnv.enable = true;
-
-  systemd.tmpfiles.rules = [
-    "f /home/samuel/.zshrc 0644 samuel users -"
-  ];
+  # `use flake` in .envrc, cached by nix-direnv.
+  programs.direnv = {
+    enable = true;
+    nix-direnv.enable = true;
+  };
 }
