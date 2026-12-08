@@ -1,48 +1,51 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
 let
-  # Windows-style bottom taskbar (Dash to Panel defaults to the bottom edge)
-  # plus tray icons for apps that use them.
-  extensions = with pkgs.gnomeExtensions; [
-    dash-to-panel
-    appindicator
-  ];
-
   monoFont = "Iosevka Nerd Font";
 
   # Ghostty and Zed ship their own default fonts and ignore fontconfig's
   # monospace alias, so they need the font set explicitly.
   ghosttyConfig = pkgs.writeText "config.ghostty" ''
     font-family = "${monoFont}"
-
-    # keyd turns Cmd into Ctrl (keyboard.nix). Cmd+C copies only when there's
-    # a selection; otherwise Ctrl+C reaches the shell as an interrupt.
-    keybind = performable:ctrl+c=copy_to_clipboard
-    keybind = ctrl+v=paste_from_clipboard
-    # Option+Backspace arrives as Ctrl+Backspace; send ^W (delete word).
-    keybind = ctrl+backspace=text:\x17
-    # Cmd+Backspace arrives as Ctrl+Shift+Backspace; send ^U (delete line).
-    keybind = ctrl+shift+backspace=text:\x15
   '';
 in
 {
-  # GNOME on Wayland for using firelink directly at the machine.
-  services.displayManager.gdm.enable = true;
-  services.desktopManager.gnome.enable = true;
+  # Hyprland on Wayland for using firelink directly at the machine. Its
+  # config lives in ./hypr and is linked into ~/.config below.
+  programs.hyprland.enable = true;
 
-  # firelink is still a server: GDM suspends the machine after ~20 min idle at
-  # the login screen by default, which would drop SSH and anything running.
-  services.displayManager.gdm.autoSuspend = false;
+  # Text login on tty1 that starts Hyprland; GDM would pull GNOME back in.
+  services.greetd = {
+    enable = true;
+    settings.default_session.command =
+      "${pkgs.tuigreet}/bin/tuigreet --time --remember --asterisks --cmd ${config.programs.hyprland.package}/bin/start-hyprland";
+  };
+
+  # Lock screen; also enables the hypridle user service (hypr/hypridle.conf).
+  programs.hyprlock.enable = true;
+
+  # Secret Service for apps that store logins (Zed, browsers), unlocked with
+  # the login password.
+  services.gnome.gnome-keyring.enable = true;
+  security.pam.services.greetd.enableGnomeKeyring = true;
+
+  # Polkit prompts for GUI apps, started from hyprland.lua.
+  systemd.packages = [ pkgs.hyprpolkitagent ];
+
+  # File picker for portals (Hyprland's own portal covers screen sharing).
+  xdg.portal.extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+
+  # Electron / Chromium apps run natively on Wayland.
+  environment.sessionVariables.NIXOS_OZONE_WL = "1";
+
+  # firelink is still a server: never sleep, or SSH and anything running
+  # would drop.
   systemd.targets = {
     sleep.enable = false;
     suspend.enable = false;
     hibernate.enable = false;
     hybrid-sleep.enable = false;
   };
-
-  # The GNOME module turns NetworkManager on by default; keep the existing
-  # dhcpcd setup so the SSH address doesn't change under us.
-  networking.networkmanager.enable = false;
 
   # amdgpu (RX 7600) is in the mainline kernel; this pulls in Mesa + Vulkan.
   hardware.graphics = {
@@ -57,42 +60,33 @@ in
   };
   security.rtkit.enable = true;
 
-  services.xserver.xkb.layout = "us";
-
-  environment.gnome.excludePackages = with pkgs; [
-    epiphany
-    geary
-    gnome-tour
-    gnome-music
-    totem
-  ];
-
-  # System-wide defaults (not locks): changing them in GNOME still works.
+  # GTK apps read their monospace font from dconf.
+  programs.dconf.enable = true;
   programs.dconf.profiles.user.databases = [{
-    settings = {
-      "org/gnome/shell" = {
-        enabled-extensions = map (e: e.extensionUuid) extensions;
-      };
-      "org/gnome/desktop/wm/preferences" = {
-        button-layout = "appmenu:minimize,maximize,close";
-      };
-      "org/gnome/desktop/interface" = {
-        monospace-font-name = "${monoFont} 11";
-      };
-    };
+    settings."org/gnome/desktop/interface".monospace-font-name = "${monoFont} 11";
   }];
 
   environment.systemPackages = with pkgs; [
     ghostty
     firefox
-    gnome-tweaks
+    nautilus
+    pavucontrol
     zed-editor
     # nixpkgs names the CLI `zeditor`; expose the usual `zed` too.
     (runCommand "zed-cli" { } ''
       mkdir -p $out/bin
       ln -s ${zed-editor}/bin/zeditor $out/bin/zed
     '')
-  ] ++ extensions;
+
+    # Desktop pieces Hyprland leaves to you.
+    waybar
+    fuzzel
+    mako
+    grimblast
+    wl-clipboard
+    playerctl
+    adwaita-icon-theme
+  ];
 
   fonts.packages = [ pkgs.nerd-fonts.iosevka ];
   fonts.fontconfig.defaultFonts.monospace = [ monoFont ];
@@ -103,7 +97,12 @@ in
     # instead of symlinking a read-only file from the store.
     "d /home/samuel/.config/zed 0755 samuel users -"
     ''f /home/samuel/.config/zed/settings.json 0644 samuel users - {"buffer_font_family": "${monoFont}", "terminal": {"font_family": "${monoFont}"}}''
-    # macOS keybindings for Zed on top of keyd; see zed/keymap-from-macos.py.
-    "L+ /home/samuel/.config/zed/keymap.json - - - - ${./zed/keymap.json}"
+    "d /home/samuel/.config/hypr 0755 samuel users -"
+    "L+ /home/samuel/.config/hypr/hyprland.lua - - - - ${./hypr/hyprland.lua}"
+    "L+ /home/samuel/.config/hypr/hypridle.conf - - - - ${./hypr/hypridle.conf}"
+    "L+ /home/samuel/.config/hypr/hyprlock.conf - - - - ${./hypr/hyprlock.conf}"
+    "d /home/samuel/.config/waybar 0755 samuel users -"
+    "L+ /home/samuel/.config/waybar/config.jsonc - - - - ${./hypr/waybar.jsonc}"
+    "d /home/samuel/Pictures/Screenshots 0755 samuel users -"
   ];
 }

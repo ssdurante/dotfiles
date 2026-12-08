@@ -10,7 +10,6 @@
     ./vim.nix
     ./git.nix
     ./desktop.nix
-    ./keyboard.nix
     ./rust.nix
   ];
 
