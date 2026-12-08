@@ -1,0 +1,5 @@
+# US International gives ć for ' + c under en_US; make it ç like the Mac's
+# Brazilian - Pro layout. Linked to ~/.XCompose by desktop.nix.
+include "%L"
+<dead_acute> <c> : "ç"
+<dead_acute> <C> : "Ç"

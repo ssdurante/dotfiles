@@ -49,7 +49,9 @@ hl.config({
     },
 
     input = {
+        -- Dead keys like the Mac's Brazilian - Pro: ' + c = ç (see XCompose).
         kb_layout    = "us",
+        kb_variant   = "intl",
         follow_mouse = 1,
         sensitivity  = -1.0, -- libinput's minimum (range -1.0 to 1.0)
     },

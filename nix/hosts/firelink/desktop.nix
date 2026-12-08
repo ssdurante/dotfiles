@@ -120,6 +120,7 @@ in
     "L+ /home/samuel/.config/hypr/hyprlock.conf - - - - ${./hypr/hyprlock.conf}"
     "d /home/samuel/.config/waybar 0755 samuel users -"
     "L+ /home/samuel/.config/waybar/config.jsonc - - - - ${./hypr/waybar.jsonc}"
+    "L+ /home/samuel/.XCompose - - - - ${./hypr/XCompose}"
     "d /home/samuel/Pictures/Screenshots 0755 samuel users -"
   ];
 }
