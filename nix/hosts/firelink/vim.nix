@@ -24,17 +24,6 @@ in
     defaultEditor = true;
   };
 
-  # Global Rust toolchain so vim + rust-analyzer work outside a dev shell.
-  # A project's `nix develop` shell comes first on PATH and overrides these.
-  environment.systemPackages = with pkgs; [
-    rustc
-    cargo
-    clippy
-    rustfmt
-    rust-analyzer
-    gcc
-  ];
-
   systemd.tmpfiles.rules = [
     "L+ /home/samuel/.vimrc - - - - ${../../../.vimrc-ssh}"
     "d /home/samuel/.vim 0755 samuel users -"
