@@ -9,6 +9,7 @@
     ./ssh.nix
     ./desktop.nix
     ./rust.nix
+    ./docker.nix
     ../../modules/nix.nix
     ../../modules/generation.nix
     inputs.disko.nixosModules.disko
