@@ -6,6 +6,7 @@
     ./git.nix
     ./shell.nix
     ./zellij.nix
+    ./claude.nix
     ./desktop
   ];
 
