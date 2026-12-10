@@ -59,6 +59,7 @@
   environment.systemPackages = with pkgs; [
     ghostty.terminfo
     unstable.claude-code
+    unstable.pi-coding-agent
     git
     curl
     wget

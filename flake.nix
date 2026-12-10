@@ -55,7 +55,7 @@
         system = "x86_64-linux";
         specialArgs = {
           inherit inputs;
-          # claude-code moves faster than the stable channel, so pull it from unstable.
+          # claude-code and pi move faster than the stable channel, so pull them from unstable.
           unstable = import nixpkgs-unstable {
             system = "x86_64-linux";
             config.allowUnfree = true;
