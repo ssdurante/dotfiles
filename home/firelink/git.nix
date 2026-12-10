@@ -10,10 +10,20 @@ in
     enable = true;
 
     # Name and email come from 1Password (secrets.nix), not from the repo.
-    # Personal email by default; `git ranqia` switches the current repo to
-    # Ranqia's (its local include wins over the global one) and `git personal`
-    # switches back. `git whoami` shows which is in use.
-    includes = [ { path = op.templatePaths.gitIdentity; } ];
+    # Personal email by default; any repo with a ranqialabs remote always gets
+    # Ranqia's (later includes win). Elsewhere `git ranqia` switches the current
+    # repo and `git personal` switches back. `git whoami` shows which is in use.
+    includes = [
+      { path = op.templatePaths.gitIdentity; }
+      {
+        path = op.templatePaths.gitIdentityRanqia;
+        condition = "hasconfig:remote.*.url:git@github.com:ranqialabs/**";
+      }
+      {
+        path = op.templatePaths.gitIdentityRanqia;
+        condition = "hasconfig:remote.*.url:https://github.com/ranqialabs/**";
+      }
+    ];
 
     signing = {
       format = "ssh";
