@@ -9,6 +9,7 @@
     ./obsidian.nix
     ./ghostty.nix
     ./zed.nix
+    ./airpods.nix
   ];
 
   home.packages = with pkgs; [

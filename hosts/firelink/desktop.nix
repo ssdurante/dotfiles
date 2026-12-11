@@ -49,6 +49,20 @@
   };
   security.rtkit.enable = true;
 
+  # Bluetooth (Realtek radio on USB); PipeWire/WirePlumber pick up headphones
+  # like the AirPods Max as audio devices on their own.
+  hardware.bluetooth = {
+    enable = true;
+    powerOnBoot = true;
+  };
+  # Headphone taps (play/pause/skip) need an AVRCP player on our side; this
+  # gives them a stand-in that forwards to MPRIS. No mpris-proxy alongside it.
+  services.pipewire.wireplumber.extraConfig."51-bluez-avrcp" = {
+    "monitor.bluez.properties" = {
+      "bluez5.dummy-avrcp-player" = true;
+    };
+  };
+
   # Chrome extensions, through the policy in /etc/opt/chrome (Chrome itself is
   # in home/firelink/desktop/chrome.nix). Installed like normal ones, so they
   # can still be turned off.
