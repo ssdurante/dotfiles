@@ -6,6 +6,7 @@
     ./waybar.nix
     ./firefox.nix
     ./chrome.nix
+    ./webpki.nix
     ./obsidian.nix
     ./ghostty.nix
     ./zed.nix

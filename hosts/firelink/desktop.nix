@@ -74,6 +74,11 @@
         installation_mode = "normal_installed";
         update_url = "https://clients2.google.com/service/update2/crx";
       };
+      # Web PKI (its native app is in home/firelink/desktop/webpki.nix)
+      "dcngeagmmhegagicpcmpinaoklddcgon" = {
+        installation_mode = "normal_installed";
+        update_url = "https://clients2.google.com/service/update2/crx";
+      };
     };
   };
 
