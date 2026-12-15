@@ -18,7 +18,6 @@
     pavucontrol
 
     # Desktop pieces Hyprland leaves to you.
-    fuzzel
     grimblast
     hyprpicker # lets grimblast freeze the screen
     satty # screenshot annotation
