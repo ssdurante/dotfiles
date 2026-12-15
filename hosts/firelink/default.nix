@@ -61,6 +61,7 @@
     ghostty.terminfo
     unstable.claude-code
     unstable.pi-coding-agent
+    unstable.opencode
     git
     curl
     wget
