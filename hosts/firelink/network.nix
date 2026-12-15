@@ -5,6 +5,14 @@
   networking.useDHCP = true;
   networking.firewall.enable = true;
 
+  # DLNA/UPnP discovery (VLC): servers answer VLC's SSDP search from port 1900
+  # to a random port, which conntrack doesn't see as a reply, so let LAN
+  # packets from 1900 in. 1900 itself gets the servers' periodic announcements.
+  networking.firewall.interfaces.enp34s0.allowedUDPPorts = [ 1900 ];
+  networking.firewall.extraCommands = ''
+    iptables -A nixos-fw -i enp34s0 -p udp --sport 1900 -j nixos-fw-accept
+  '';
+
   # Joins the tailnet; log in once with `sudo tailscale up`.
   services.tailscale = {
     enable = true;

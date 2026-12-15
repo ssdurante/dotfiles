@@ -10,6 +10,7 @@
     ./ghostty.nix
     ./zed.nix
     ./airpods.nix
+    ./vlc.nix
   ];
 
   home.packages = with pkgs; [
