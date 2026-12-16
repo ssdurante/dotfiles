@@ -12,6 +12,7 @@
     ./zed.nix
     ./airpods.nix
     ./vlc.nix
+    ./spotify.nix
   ];
 
   home.packages = with pkgs; [
